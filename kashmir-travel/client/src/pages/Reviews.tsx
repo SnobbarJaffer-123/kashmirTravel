@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
+import { useLocation } from 'react-router-dom';
 
 type Data = {
   average: number; count: number;
@@ -13,6 +14,11 @@ export default function Reviews({ packageId }: { packageId: number }) {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [msg, setMsg] = useState('');
+
+  const { hash } = useLocation();
+useEffect(() => {
+  if (hash === '#reviews') document.getElementById('reviews')?.scrollIntoView();
+}, [hash]);
 
   const load = () => api<Data>(`/reviews/package/${packageId}`).then(setData).catch(() => {});
   useEffect(() => { load(); }, [packageId]);
@@ -29,7 +35,7 @@ export default function Reviews({ packageId }: { packageId: number }) {
   }
 
   return (
-    <section className="mt-10">
+    <section id="reviews" className="mt-10 scroll-mt-20">
       <h2 className="text-2xl font-bold">Reviews</h2>
       {data && data.count > 0 ? (
         <p className="mt-1 font-semibold">★ {data.average} <span className="font-normal text-slate-500">({data.count} reviews)</span></p>

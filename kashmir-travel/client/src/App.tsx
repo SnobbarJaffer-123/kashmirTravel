@@ -1,37 +1,17 @@
-import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import Home from './pages/Home';
 import Packages from './pages/Packages';
+import PackageDetail from './pages/PackageDetail';
+import ReviewsPage from './pages/ReviewsPage';
 import AuthForm from './pages/AuthForm';
 import MyBookings from './pages/MyBookings';
- import PackageDetail from './pages/PackageDetail';
- import Admin from './pages/Admin';
- import AdminPackages from './pages/AdminPackages';
-
-function Navbar() {
-  const { user, logout } = useAuth();
-  return (
-    <header className="border-b bg-white">
-      <nav className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-        <Link to="/" className="font-bold text-lake">Kashmir Travel</Link>
-        <div className="flex items-center gap-4 text-sm font-semibold">
-          {user ? (
-            <>
-
-              {user.role === 'admin' && <Link to="/admin">Admin</Link>}
-              <Link to="/bookings">My bookings</Link>
-              <button onClick={logout}>Log out ({user.name})</button>
-            </>
-          ) : (
-            <>
-              <Link to="/login">Log in</Link>
-              <Link to="/register" className="px-3 py-1.5 rounded bg-lake text-white">Sign up</Link>
-            </>
-          )}
-        </div>
-      </nav>
-    </header>
-  );
-}
+import Admin from './pages/Admin';
+import AdminPackages from './pages/AdminPackages';
+import NotFound from './pages/NotFound';
 
 function Private({ children }: { children: JSX.Element }) {
   const { user, loading } = useAuth();
@@ -45,21 +25,36 @@ function AdminOnly({ children }: { children: JSX.Element }) {
   return user?.role === 'admin' ? children : <Navigate to="/" replace />;
 }
 
+// Start at the top of the page after every navigation, unless the link points at a #section
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => { if (!hash) window.scrollTo(0, 0); }, [pathname, hash]);
+  return null;
+}
+
 export default function App() {
   return (
-    <div className="min-h-screen bg-slate-50 text-ink">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-ink">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 bg-saffron px-3 py-2 rounded">
+        Skip to content
+      </a>
+      <ScrollToTop />
       <Navbar />
-      <main className="max-w-5xl mx-auto px-4 py-8">
+      <main id="main" className="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
         <Routes>
-          <Route path="/" element={<Packages />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/packages" element={<Packages />} />
+          <Route path="/packages/:slug" element={<PackageDetail />} />
+          <Route path="/reviews" element={<ReviewsPage />} />
           <Route path="/login" element={<AuthForm mode="login" />} />
           <Route path="/register" element={<AuthForm mode="register" />} />
           <Route path="/bookings" element={<Private><MyBookings /></Private>} />
-            <Route path="/packages/:slug" element={<PackageDetail />} />
           <Route path="/admin" element={<AdminOnly><Admin /></AdminOnly>} />
           <Route path="/admin/packages" element={<AdminOnly><AdminPackages /></AdminOnly>} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+      <Footer />
     </div>
   );
 }

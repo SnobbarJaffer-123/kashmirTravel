@@ -3,11 +3,13 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, Pkg } from '../api';
 import { useAuth } from '../AuthContext';
 import Reviews from './Reviews';
+import { useTitle } from '../useTitle';
 
 export default function PackageDetail() {
   const { slug } = useParams();
   const { user } = useAuth();
   const nav = useNavigate();
+
 
   const [pkg, setPkg] = useState<Pkg | null>(null);
   const [state, setState] = useState<'loading' | 'error' | 'ok'>('loading');
@@ -32,9 +34,11 @@ useEffect(() => {
     .catch(() => setLeft(null));
 }, [pkg, date]);
 
+   useTitle(pkg?.title);
+
   if (state === 'loading') return <p>Loading…</p>;
   if (state === 'error' || !pkg) {
-    return <p>Package not found. <Link to="/" className="text-lake underline">Back to packages</Link></p>;
+    return <p>Package not found. <Link to="/packages" className="text-lake underline">Back to packages</Link></p>;
   }
 
   const total = pkg.price_inr * guests; // shown to the user; the server recalculates it
@@ -57,8 +61,18 @@ useEffect(() => {
   return (
     <article className="grid md:grid-cols-[2fr_1fr] gap-8">
       <div>
-        <Link to="/" className="text-lake underline">← All packages</Link>
-        <div className="mt-4 h-56 rounded-xl bg-gradient-to-br from-lake to-saffron" />
+        <nav aria-label="Breadcrumb" className="text-sm flex flex-wrap items-center gap-2 text-slate-600">
+  <Link to="/" className="underline">Home</Link><span aria-hidden="true">/</span>
+  <Link to="/packages" className="underline">Packages</Link><span aria-hidden="true">/</span>
+  <span aria-current="page" className="font-semibold">{pkg.title}</span>
+  <a href="#reviews" className="ml-auto text-lake underline font-semibold">Jump to reviews</a>
+</nav>
+       <div className="relative mt-4 h-56 sm:h-80 rounded-xl overflow-hidden bg-gradient-to-br from-ink to-lake">
+  {pkg.image_url && (
+    <img src={pkg.image_url} alt={pkg.title} className="absolute inset-0 w-full h-full object-cover"
+      onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+  )}
+</div>
         <p className="mt-4 text-sm text-slate-500">{pkg.destination} · {pkg.duration_days} days · up to {pkg.max_guests} guests</p>
         <h1 className="text-3xl font-bold">{pkg.title}</h1>
         <p className="mt-4 text-slate-700 whitespace-pre-line">{pkg.description}</p>

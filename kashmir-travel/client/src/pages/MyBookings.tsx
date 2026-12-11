@@ -67,7 +67,7 @@ export default function MyBookings() {
                 <button onClick={() => pay(b)} className="px-3 py-1 rounded bg-lake text-white font-semibold">Pay now</button>
               )}
               {b.status === 'confirmed' && (
-                <Link to={`/packages/${b.slug}`} className="text-lake font-semibold underline">Review this trip</Link>
+                <Link to={`/packages/${b.slug}#reviews`} className="text-lake font-semibold underline">Write a review</Link>
               )}
               {b.status !== 'cancelled' && (
                 <button onClick={() => cancel(b.id)} className="text-red-600 font-semibold">Cancel</button>
